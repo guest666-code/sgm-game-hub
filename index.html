@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGM GAME HUB | Made by Purpleguy</title>
+  <style>
+    :root {
+      --bg-primary: #0d0116;
+      --bg-secondary: #170426;
+      --bg-card: #220738;
+      --accent: #9D4EDD;
+      --accent-glow: #b026ff;
+      --text-main: #f5ebff;
+      --text-muted: #c7a8e6;
+      --border-color: rgba(157, 78, 221, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Üst Bar */
+    header {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+      box-shadow: 0 0 12px var(--accent-glow);
+      letter-spacing: 1px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.5px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-control, select {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.25s ease;
+      outline: none;
+    }
+
+    .btn-control:hover, select:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* Arama ve Filtre Alanı */
+    .filter-section {
+      max-width: 1100px;
+      width: 100%;
+      margin: 26px auto 10px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-secondary);
+      color: var(--text-main);
+      font-size: 1rem;
+      outline: none;
+      transition: 0.25s;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background-color: var(--bg-secondary);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: 0.25s;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background-color: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    /* APK Grid */
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 16px auto 40px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+      flex: 1;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 15px var(--border-color);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .apk-tag {
+      background-color: var(--bg-primary);
+      color: var(--accent);
+      border: 1px solid var(--border-color);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .apk-tag:hover {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    .category-pill {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .download-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-glow));
+      color: #fff;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 10px;
+      transition: 0.25s;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .download-btn:hover {
+      filter: brightness(1.15);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      background-color: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background-color: var(--accent);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Arka Plan Müziği (%25 Ses Seviyesi - Sürekli Döngü) -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="DOORS Roblox OST- Elevator Jam.mp3" type="audio/mpeg" />
+  </audio>
+
+  <header>
+    <div class="brand">
+      <span class="brand-badge">SGM</span>
+      <h1>GAME HUB</h1>
+    </div>
+
+    <div class="controls">
+      <button id="musicToggle" class="btn-control" onclick="toggleMusic()">🔊 Müzik: Açık (%25)</button>
+
+      <select id="themeSelect" onchange="changeTheme(this.value)" title="Tema Seç">
+        <option value="purple">1. Purpleguy Moru (Ana Tema)</option>
+        <option value="cyberblue">2. Siber Mavi</option>
+        <option value="matrix">3. Matrix Yeşili</option>
+        <option value="crimson">4. Kızıl Kıyamet</option>
+        <option value="gold">5. Altın Kehribar</option>
+        <option value="pink">6. Neon Pembe</option>
+        <option value="cyan">7. Okyanus Turkuazı</option>
+        <option value="orange">8. Lav Turuncusu</option>
+        <option value="ice">9. Buzul Beyazı</option>
+        <option value="emerald">10. Zümrüt Gecesi</option>
+      </select>
+    </div>
+  </header>
+
+  <section class="filter-section">
+    <input
+      type="text"
+      id="searchInput"
+      class="search-box"
+      placeholder="APK adı veya oyun ara (örn: mcpe.apk, SGM, Roblox)..."
+      oninput="renderCards()"
+    />
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="setCategory('all', this)">Tümü</button>
+      <button class="tab-btn" onclick="setCategory('game', this)">Oyunlar</button>
+      <button class="tab-btn" onclick="setCategory('sgm', this)">SGM Uygulamaları</button>
+      <button class="tab-btn" onclick="setCategory('tool', this)">Araçlar</button>
+    </div>
+  </section>
+
+  <main id="apkGrid"></main>
+
+  <footer>
+    Made by <strong>Purpleguy</strong> • SGM GAME HUB
+  </footer>
+
+  <div id="toast" class="toast">Dosya adı kopyalandı!</div>
+
+  <script>
+    const apkList = [
+      {
+        fileName: "mcpe.apk",
+        title: "Minecraft Bedrock Edition",
+        version: "v1.26.51.1",
+        category: "game",
+        categoryLabel: "Oyun",
+        desc: "Hayatta kalma, yaratıcı mod ve eklenti desteğiyle en güncel Minecraft PE sürümü.",
+        url: "https://www.mediafire.com/file/gfy1or42dcelkn4/Minecraft_1.26.51.1.apk/file"
+      },
+      {
+        fileName: "SGM_Messenger.apk",
+        title: "SGM Messenger",
+        version: "v3.1",
+        category: "sgm",
+        categoryLabel: "SGM Özel",
+        desc: "Purpleguy tarafından geliştirilen hızlı, karanlık temalı gerçek zamanlı mesajlaşma uygulaması.",
+        url: "https://www.mediafire.com/file/4ngzyv3csplyk0y/SGM_Messenger_v3.1_3.1.apk/file"
+      },
+      {
+        fileName: "roblox.apk",
+        title: "Roblox",
+        version: "v2.747.1486",
+        category: "game",
+        categoryLabel: "Oyun",
+        desc: "Milyonlarca deneyimi keşfet, arkadaşlarınla oyna ve kendi dünyanı oluştur.",
+        url: "https://www.mediafire.com/file/tw8ms9yae6c66kj/Roblox_2.747.1486.apk/file"
+      },
+      {
+        fileName: "Mt_Manager.apk",
+        title: "MT Manager",
+        version: "v2.26.11",
+        category: "tool",
+        categoryLabel: "Araç",
+        desc: "APK düzenleme, dosya yönetimi, JSON/XML kodlama ve paketleme için gelişmiş dosya yöneticisi.",
+        url: "https://www.mediafire.com/file/9gfqp2xc2nrq0zw/MT_Manager_2.26.11.apk/file"
+      },
+      {
+        fileName: "SGM_Not_Defteri.apk",
+        title: "SGM Not Defteri",
+        version: "v3.0",
+        category: "sgm",
+        categoryLabel: "SGM Özel",
+        desc: "Çevrimdışı çalışan, hızlı ve siber mor arayüzlü kişisel not ve kod defteri uygulaması.",
+        url: "https://www.mediafire.com/file/culfos0diw8cvnk/SGM_Not_Defteri_v3.0_3.0.apk/file"
+      }
+    ];
+
+    const themes = {
+      purple:    { bg1: "#0d0116", bg2: "#170426", card: "#220738", acc: "#9D4EDD", glow: "#b026ff", txt: "#f5ebff", mut: "#c7a8e6", brd: "rgba(157,78,221,0.35)" },
+      cyberblue: { bg1: "#040d1a", bg2: "#09182e", card: "#0f2544", acc: "#0096ff", glow: "#38b6ff", txt: "#eaf6ff", mut: "#9bc4e2", brd: "rgba(0,150,255,0.35)" },
+      matrix:    { bg1: "#031207", bg2: "#071f0e", card: "#0c3017", acc: "#00c853", glow: "#00e676", txt: "#e8fff0", mut: "#95d5a7", brd: "rgba(0,200,83,0.35)" },
+      crimson:   { bg1: "#170306", bg2: "#29060b", card: "#3d0a12", acc: "#e53935", glow: "#ff1744", txt: "#ffebee", mut: "#e59a9c", brd: "rgba(229,57,53,0.35)" },
+      gold:      { bg1: "#140f02", bg2: "#241b04", card: "#362907", acc: "#ffb300", glow: "#ffd54f", txt: "#fffbe6", mut: "#dfd09f", brd: "rgba(255,179,0,0.35)" },
+      pink:      { bg1: "#170311", bg2: "#29061f", card: "#3d0a2e", acc: "#f50057", glow: "#ff4081", txt: "#ffeaf2", mut: "#e69db9", brd: "rgba(245,0,87,0.35)" },
+      cyan:      { bg1: "#021317", bg2: "#052229", card: "#08343e", acc: "#00bcd4", glow: "#18ffff", txt: "#e0f7fa", mut: "#92cdd4", brd: "rgba(0,188,212,0.35)" },
+      orange:    { bg1: "#170902", bg2: "#291104", card: "#3d1a07", acc: "#ff6d00", glow: "#ff9100", txt: "#fff3e0", mut: "#e6b892", brd: "rgba(255,109,0,0.35)" },
+      ice:       { bg1: "#0d1117", bg2: "#161b22", card: "#21262d", acc: "#58a6ff", glow: "#79c0ff", txt: "#f0f6fc", mut: "#8b949e", brd: "rgba(88,166,255,0.35)" },
+      emerald:   { bg1: "#02140e", bg2: "#04241a", card: "#073627", acc: "#10b981", glow: "#34d399", txt: "#ecfdf5", mut: "#96d6be", brd: "rgba(16,185,129,0.35)" }
+    };
+
+    let currentCategory = "all";
+    const audio = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicToggle");
+    let isMuted = false;
+    let musicStarted = false;
+
+    audio.volume = 0.25;
+
+    function startMusicOnFirstInteraction() {
+      if (!musicStarted && !isMuted) {
+        audio.play().then(() => {
+          musicStarted = true;
+          musicBtn.textContent = "🔊 Müzik: Açık (%25)";
+        }).catch(() => {});
+      }
+    }
+
+    document.addEventListener("click", startMusicOnFirstInteraction, { once: true });
+
+    function toggleMusic() {
+      if (audio.paused || isMuted) {
+        isMuted = false;
+        audio.muted = false;
+        audio.volume = 0.25;
+        audio.play();
+        musicStarted = true;
+        musicBtn.textContent = "🔊 Müzik: Açık (%25)";
+      } else {
+        isMuted = true;
+        audio.pause();
+        musicBtn.textContent = "🔇 Müzik: Kapalı";
+      }
+    }
+
+    function changeTheme(themeKey) {
+      const t = themes[themeKey] || themes.purple;
+      const root = document.documentElement.style;
+      root.setProperty("--bg-primary", t.bg1);
+      root.setProperty("--bg-secondary", t.bg2);
+      root.setProperty("--bg-card", t.card);
+      root.setProperty("--accent", t.acc);
+      root.setProperty("--accent-glow", t.glow);
+      root.setProperty("--text-main", t.txt);
+      root.setProperty("--text-muted", t.mut);
+      root.setProperty("--border-color", t.brd);
+      localStorage.setItem("sgm_game_hub_theme", themeKey);
+    }
+
+    function setCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderCards();
+    }
+
+    function copyFileName(name) {
+      navigator.clipboard.writeText(name);
+      const toast = document.getElementById("toast");
+      toast.textContent = `${name} panoya kopyalandı!`;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function renderCards() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const grid = document.getElementById("apkGrid");
+      grid.innerHTML = "";
+
+      const filtered = apkList.filter(item => {
+        const matchesCat = currentCategory === "all" || item.category === currentCategory;
+        const matchesQuery =
+          item.fileName.toLowerCase().includes(query) ||
+          item.title.toLowerCase().includes(query) ||
+          item.desc.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="apk-tag" onclick="copyFileName('${item.fileName}')" title="Dosya adını kopyala">${item.fileName}</span>
+              <span class="category-pill">${item.categoryLabel} • ${item.version}</span>
+            </div>
+            <h2 style="margin-top: 12px;">${item.title}</h2>
+            <p>${item.desc}</p>
+          </div>
+          <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="download-btn">
+            ⬇ APK İndir (${item.fileName})
+          </a>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Kayıtlı temayı yükle
+    const savedTheme = localStorage.getItem("sgm_game_hub_theme") || "purple";
+    document.getElementById("themeSelect").value = savedTheme;
+    changeTheme(savedTheme);
+    renderCards();
+  </script>
+</body>
+</html>
