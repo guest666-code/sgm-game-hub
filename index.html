@@ -94,6 +94,70 @@
       box-shadow: 0 0 10px var(--accent-glow);
     }
 
+    /* Ses Barı Kutusu */
+    .volume-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 7px 12px;
+      border-radius: 8px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .volume-box:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 110px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 0 8px var(--accent-glow);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .volume-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .volume-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 0 8px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    .volume-label {
+      min-width: 40px;
+      text-align: right;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
     /* Arama ve Filtre Alanı */
     .filter-section {
       max-width: 1100px;
@@ -271,7 +335,7 @@
 </head>
 <body>
 
-  <!-- Arka Plan Müziği (%25 Ses Seviyesi - Sürekli Döngü) -->
+  <!-- Arka Plan Müziği (%0 - %100 Ayarlanabilir, Sürekli Döngü) -->
   <audio id="bgMusic" loop preload="auto">
     <source src="DOORS Roblox OST- Elevator Jam.mp3" type="audio/mpeg" />
   </audio>
@@ -283,7 +347,20 @@
     </div>
 
     <div class="controls">
-      <button id="musicToggle" class="btn-control" onclick="toggleMusic()">🔊 Müzik: Açık (%25)</button>
+      <button id="musicToggle" class="btn-control" onclick="toggleMusic()">🔊 Müzik: Açık</button>
+
+      <div class="volume-box" title="Ses Seviyesi (%0 - %100)">
+        <input
+          type="range"
+          id="volumeSlider"
+          class="volume-slider"
+          min="0"
+          max="100"
+          value="25"
+          oninput="setVolume(this.value)"
+        />
+        <span id="volumeLabel" class="volume-label">%25</span>
+      </div>
 
       <select id="themeSelect" onchange="changeTheme(this.value)" title="Tema Seç">
         <option value="purple">1. Purpleguy Moru (Ana Tema)</option>
@@ -305,7 +382,7 @@
       type="text"
       id="searchInput"
       class="search-box"
-      placeholder="APK adı veya oyun ara (örn: mcpe.apk, SGM, Roblox)..."
+      placeholder="APK adı veya oyun ara (örn: mcpe.apk, Aoh2D.E.apk, ConquerorsV3.0.apk)..."
       oninput="renderCards()"
     />
 
@@ -371,6 +448,24 @@
         categoryLabel: "SGM Özel",
         desc: "Çevrimdışı çalışan, hızlı ve siber mor arayüzlü kişisel not ve kod defteri uygulaması.",
         url: "https://www.mediafire.com/file/culfos0diw8cvnk/SGM_Not_Defteri_v3.0_3.0.apk/file"
+      },
+      {
+        fileName: "Aoh2D.E.apk",
+        title: "Age Of History 2: Definitive Edition",
+        version: "v2.01957652812950",
+        category: "game",
+        categoryLabel: "Oyun",
+        desc: "Tarihsel senaryolar, diplomasi ve büyük çaplı fetih mekanikleri sunan kapsamlı strateji oyunu.",
+        url: "https://www.mediafire.com/file/678h1v97hqr8bju/Age_of_History_2__Definitive_Edition_2.01957652812950.apk/file"
+      },
+      {
+        fileName: "ConquerorsV3.0.apk",
+        title: "Conquerors",
+        version: "v2026.10.29-port4",
+        category: "game",
+        categoryLabel: "Oyun",
+        desc: "Güncel port sürümüyle mobil için hazırlanan strateji ve fetih deneyimi.",
+        url: "https://www.mediafire.com/file/zr6bgg09y8msomm/Conquerors_2026.10.29-port4.apk/file"
       }
     ];
 
@@ -390,16 +485,52 @@
     let currentCategory = "all";
     const audio = document.getElementById("bgMusic");
     const musicBtn = document.getElementById("musicToggle");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const volumeLabel = document.getElementById("volumeLabel");
+
+    let currentVolume = 25;
+    let lastNonZeroVolume = 25;
     let isMuted = false;
     let musicStarted = false;
 
-    audio.volume = 0.25;
+    function updateVolumeUI() {
+      const effectiveVol = isMuted ? 0 : currentVolume;
+      audio.volume = effectiveVol / 100;
+      volumeSlider.value = effectiveVol;
+      volumeLabel.textContent = `%${effectiveVol}`;
+
+      const pct = effectiveVol;
+      volumeSlider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${pct}%, rgba(255,255,255,0.16) ${pct}%, rgba(255,255,255,0.16) 100%)`;
+
+      if (isMuted || effectiveVol === 0) {
+        musicBtn.textContent = "🔇 Müzik: Kapalı";
+      } else {
+        musicBtn.textContent = "🔊 Müzik: Açık";
+      }
+    }
+
+    function setVolume(val) {
+      const parsed = Math.max(0, Math.min(100, Number(val)));
+      currentVolume = parsed;
+      if (parsed > 0) {
+        lastNonZeroVolume = parsed;
+        isMuted = false;
+        if (!musicStarted) {
+          audio.play().then(() => { musicStarted = true; }).catch(() => {});
+        } else if (audio.paused) {
+          audio.play().catch(() => {});
+        }
+      } else {
+        isMuted = true;
+      }
+      updateVolumeUI();
+    }
 
     function startMusicOnFirstInteraction() {
-      if (!musicStarted && !isMuted) {
+      if (!musicStarted && !isMuted && currentVolume > 0) {
         audio.play().then(() => {
           musicStarted = true;
-          musicBtn.textContent = "🔊 Müzik: Açık (%25)";
+          updateVolumeUI();
         }).catch(() => {});
       }
     }
@@ -407,17 +538,19 @@
     document.addEventListener("click", startMusicOnFirstInteraction, { once: true });
 
     function toggleMusic() {
-      if (audio.paused || isMuted) {
+      if (audio.paused || isMuted || currentVolume === 0) {
         isMuted = false;
+        currentVolume = lastNonZeroVolume > 0 ? lastNonZeroVolume : 25;
         audio.muted = false;
-        audio.volume = 0.25;
-        audio.play();
-        musicStarted = true;
-        musicBtn.textContent = "🔊 Müzik: Açık (%25)";
+        updateVolumeUI();
+        audio.play().then(() => {
+          musicStarted = true;
+        }).catch(() => {});
       } else {
+        lastNonZeroVolume = currentVolume > 0 ? currentVolume : 25;
         isMuted = true;
         audio.pause();
-        musicBtn.textContent = "🔇 Müzik: Kapalı";
+        updateVolumeUI();
       }
     }
 
@@ -433,6 +566,7 @@
       root.setProperty("--text-muted", t.mut);
       root.setProperty("--border-color", t.brd);
       localStorage.setItem("sgm_game_hub_theme", themeKey);
+      updateVolumeUI();
     }
 
     function setCategory(cat, btn) {
@@ -484,10 +618,11 @@
       });
     }
 
-    // Kayıtlı temayı yükle
+    // Kayıtlı temayı ve başlangıç ses seviyesini yükle
     const savedTheme = localStorage.getItem("sgm_game_hub_theme") || "purple";
     document.getElementById("themeSelect").value = savedTheme;
     changeTheme(savedTheme);
+    updateVolumeUI();
     renderCards();
   </script>
 </body>
