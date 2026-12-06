@@ -211,6 +211,70 @@
       box-shadow: 0 0 12px var(--accent-glow);
     }
 
+    /* Modlar Seçenek Paneli */
+    .mods-panel {
+      max-width: 1100px;
+      width: 100%;
+      margin: 14px auto 6px;
+      padding: 0 20px;
+      display: none;
+    }
+
+    .mods-panel.open {
+      display: block;
+    }
+
+    .mods-box {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .mods-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .mods-choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .mod-choice-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .mod-choice-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--accent-glow));
+      color: #fff;
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .mod-choice-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
     /* APK Grid */
     main {
       max-width: 1100px;
@@ -383,7 +447,7 @@
       id="searchInput"
       class="search-box"
       placeholder="APK adı veya oyun ara (örn: mcpe.apk, Aoh2D.E.apk, ConquerorsV3.0.apk)..."
-      oninput="renderCards()"
+      oninput="handleSearch()"
     />
 
     <div class="tabs">
@@ -391,6 +455,34 @@
       <button class="tab-btn" onclick="setCategory('game', this)">Oyunlar</button>
       <button class="tab-btn" onclick="setCategory('sgm', this)">SGM Uygulamaları</button>
       <button class="tab-btn" onclick="setCategory('tool', this)">Araçlar</button>
+      <button id="modsTabBtn" class="tab-btn" onclick="toggleModsMenu(this)">Modlar</button>
+    </div>
+  </section>
+
+  <section id="modsPanel" class="mods-panel" aria-label="Modlar Seçenekleri">
+    <div class="mods-box">
+      <div class="mods-title">Bir mod sayfası seç:</div>
+      <div class="mods-choices">
+        <a
+          href="https://www.curseforge.com/members/purpleguy198716/projects"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mod-choice-btn"
+        >
+          <span>Minecraft Bedrock Edition</span>
+          <span class="mod-choice-sub">CurseForge ↗</span>
+        </a>
+
+        <a
+          href="https://rscripts.net/@Purpleguy198716"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mod-choice-btn"
+        >
+          <span>Roblox</span>
+          <span class="mod-choice-sub">Rscripts ↗</span>
+        </a>
+      </div>
     </div>
   </section>
 
@@ -483,10 +575,12 @@
     };
 
     let currentCategory = "all";
+    let isModsOpen = false;
     const audio = document.getElementById("bgMusic");
     const musicBtn = document.getElementById("musicToggle");
     const volumeSlider = document.getElementById("volumeSlider");
     const volumeLabel = document.getElementById("volumeLabel");
+    const modsPanel = document.getElementById("modsPanel");
 
     let currentVolume = 25;
     let lastNonZeroVolume = 25;
@@ -570,9 +664,46 @@
     }
 
     function setCategory(cat, btn) {
+      isModsOpen = false;
+      modsPanel.classList.remove("open");
       currentCategory = cat;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
+      renderCards();
+    }
+
+    function toggleModsMenu(btn) {
+      isModsOpen = !isModsOpen;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+
+      if (isModsOpen) {
+        btn.classList.add("active");
+        modsPanel.classList.add("open");
+      } else {
+        modsPanel.classList.remove("open");
+        const firstTab = document.querySelector(".tab-btn");
+        if (firstTab) {
+          firstTab.classList.add("active");
+        }
+        currentCategory = "all";
+        renderCards();
+      }
+    }
+
+    function handleSearch() {
+      if (isModsOpen) {
+        isModsOpen = false;
+        modsPanel.classList.remove("open");
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        const matchingTab = Array.from(document.querySelectorAll(".tab-btn")).find(b => {
+          if (currentCategory === "all") return b.textContent.trim() === "Tümü";
+          if (currentCategory === "game") return b.textContent.trim() === "Oyunlar";
+          if (currentCategory === "sgm") return b.textContent.trim() === "SGM Uygulamaları";
+          if (currentCategory === "tool") return b.textContent.trim() === "Araçlar";
+          return false;
+        });
+        if (matchingTab) matchingTab.classList.add("active");
+      }
       renderCards();
     }
 
