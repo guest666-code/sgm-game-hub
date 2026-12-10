@@ -19,6 +19,7 @@
       --popular-gold: #ffbe0b;
       --popular-pink: #ff006e;
       --danger-red: #ff3b5c;
+      --secret-cyan: #00f5d4;
     }
 
     * {
@@ -63,6 +64,15 @@
       }
       50% {
         box-shadow: 0 0 24px rgba(255, 0, 110, 0.32), inset 0 0 0 1px rgba(255, 190, 11, 0.65);
+      }
+    }
+
+    @keyframes secretGlow {
+      0%, 100% {
+        box-shadow: 0 0 16px rgba(0, 245, 212, 0.24), inset 0 0 0 1px rgba(0, 245, 212, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 28px rgba(176, 38, 255, 0.42), inset 0 0 0 1px rgba(0, 245, 212, 0.75);
       }
     }
 
@@ -128,6 +138,8 @@
       border-radius: 8px;
       letter-spacing: 1px;
       animation: badgePulse 3s infinite ease-in-out;
+      cursor: pointer;
+      user-select: none;
     }
 
     .brand h1 {
@@ -558,6 +570,16 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 190, 11, 0.45);
     }
 
+    .card.secret-card {
+      border-color: rgba(0, 245, 212, 0.65);
+      animation: fadeSlideUp 0.35s ease backwards, secretGlow 3s infinite ease-in-out;
+    }
+
+    .card.secret-card:hover {
+      border-color: var(--secret-cyan);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 245, 212, 0.4);
+    }
+
     .card.out-of-order {
       opacity: 0.78;
       border-style: dashed;
@@ -618,6 +640,17 @@
       border-radius: 999px;
       letter-spacing: 0.3px;
       box-shadow: 0 0 12px rgba(255, 0, 110, 0.45);
+    }
+
+    .secret-badge {
+      background: rgba(0, 245, 212, 0.16);
+      border: 1px solid rgba(0, 245, 212, 0.75);
+      color: #00f5d4;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
     }
 
     .ooo-badge {
@@ -834,9 +867,9 @@
 
   <header>
     <div class="brand">
-      <span class="brand-badge">SGM</span>
+      <span id="sgmBrandBadge" class="brand-badge" onclick="handleSecretBadgeTap()" title="SGM">SGM</span>
       <h1>GAME HUB</h1>
-      <span id="versionChip" class="version-chip">v5.0 Update</span>
+      <span id="versionChip" class="version-chip">v5.0 Secret Patch</span>
     </div>
 
     <div class="controls">
@@ -906,7 +939,7 @@
       type="text"
       id="searchInput"
       class="search-box"
-      placeholder="Search APK name or game (e.g. GTA, Stardew, ZArchiver, mcpe.apk)..."
+      placeholder="Search APK name or game..."
       oninput="handleSearch()"
     />
 
@@ -951,7 +984,7 @@
   <main id="apkGrid"></main>
 
   <footer id="footerText">
-    Made by <strong>Purpleguy</strong> • SGM GAME HUB <strong>v5.0</strong> (Offline Ready) • All Rights Reserved
+    Made by <strong>Purpleguy</strong> • SGM GAME HUB <strong>v5.0</strong> (Secret Patch • Offline Ready) • All Rights Reserved
   </footer>
 
   <div id="toast" class="toast">Done!</div>
@@ -961,7 +994,7 @@
       en: {
         htmlLang: "en",
         pageTitle: "SGM GAME HUB v5.0 | Made by Purpleguy",
-        versionChip: "v5.0 Update",
+        versionChip: "v5.0 Secret Patch",
         musicOn: "🔊 Music: On",
         musicOff: "🔇 Music: Off",
         volumeTitle: "Volume (0% - 100%)",
@@ -973,7 +1006,7 @@
         lblDownloads: "My Downloads",
         pinPopular: "🔥 Popular on Top",
         clearDownloads: "🗑 Clear Downloads",
-        searchPlaceholder: "Search APK name or game (e.g. GTA, Stardew, ZArchiver, mcpe.apk)...",
+        searchPlaceholder: "Search APK name or game...",
         tabAll: "All",
         tabPopular: "🔥 Popular",
         tabGames: "Games",
@@ -983,10 +1016,12 @@
         tabMods: "Mods",
         modsTitle: "Choose a mod page:",
         popularBadge: "🔥 Popular",
+        secretBadge: "🕵️ SECRET",
         oooBadge: "⚠ OUT OF ORDER",
         oooNotice: "Out of order / Copyright & fault issue",
         oooBtn: "⛔ OUT OF ORDER",
         oooToast: "Geometry Dash is OUT OF ORDER due to copyright / fault!",
+        secretUnlockedToast: "🕵️ Secret Patch unlocked! Hidden Minecraft v26.70.03 revealed.",
         downloadedTag: "✓ Downloaded",
         downloadApk: "⬇ Download APK",
         saveAdd: "Add to My Downloads",
@@ -1002,7 +1037,7 @@
         pinnedOffToast: "Default sorting enabled.",
         clearedToast: "My Downloads & saved list cleared.",
         langChangedToast: "Language saved: English",
-        footerHtml: "Made by <strong>Purpleguy</strong> • SGM GAME HUB <strong>v5.0</strong> (Offline Ready) • All Rights Reserved",
+        footerHtml: "Made by <strong>Purpleguy</strong> • SGM GAME HUB <strong>v5.0</strong> (Secret Patch • Offline Ready) • All Rights Reserved",
         catGame: "Game",
         catSgm: "SGM Special",
         catTool: "Tool",
@@ -1034,6 +1069,10 @@
           "mcpe": {
             title: "Minecraft Bedrock Edition",
             desc: "Latest Minecraft PE build with survival, creative mode, and add-on support."
+          },
+          "mcpe-secret-2670": {
+            title: "Minecraft Bedrock (Xbox Servers)",
+            desc: "Hidden V5 patch build (v26.70.03) with Xbox servers support."
           },
           "sgm-messenger": {
             title: "SGM Messenger",
@@ -1068,7 +1107,7 @@
       tr: {
         htmlLang: "tr",
         pageTitle: "SGM GAME HUB v5.0 | Made by Purpleguy",
-        versionChip: "v5.0 Güncelleme",
+        versionChip: "v5.0 Gizli Yama",
         musicOn: "🔊 Müzik: Açık",
         musicOff: "🔇 Müzik: Kapalı",
         volumeTitle: "Ses Seviyesi (%0 - %100)",
@@ -1080,7 +1119,7 @@
         lblDownloads: "İndirilenlerim",
         pinPopular: "🔥 Popülerler Üstte",
         clearDownloads: "🗑 İndirilenleri Temizle",
-        searchPlaceholder: "APK adı veya oyun ara (örn: GTA, Stardew, ZArchiver, mcpe.apk)...",
+        searchPlaceholder: "APK adı veya oyun ara...",
         tabAll: "Tümü",
         tabPopular: "🔥 Popüler",
         tabGames: "Oyunlar",
@@ -1090,10 +1129,12 @@
         tabMods: "Modlar",
         modsTitle: "Bir mod sayfası seç:",
         popularBadge: "🔥 Popüler",
+        secretBadge: "🕵️ GİZLİ",
         oooBadge: "⚠ OUT OF ORDER",
         oooNotice: "Arızalı / Telif nedeniyle devre dışı",
         oooBtn: "⛔ OUT OF ORDER",
         oooToast: "Geometry Dash telif / arıza nedeniyle OUT OF ORDER durumda!",
+        secretUnlockedToast: "🕵️ Gizli Yama açıldı! Gizli Minecraft v26.70.03 görünür oldu.",
         downloadedTag: "✓ İndirildi",
         downloadApk: "⬇ APK İndir",
         saveAdd: "İndirilenlerim Listesine Ekle",
@@ -1109,7 +1150,7 @@
         pinnedOffToast: "Varsayılan sıralama açıldı.",
         clearedToast: "İndirilenlerim ve kayıtlı liste temizlendi.",
         langChangedToast: "Dil kaydedildi: Türkçe",
-        footerHtml: "Made by <strong>Purpleguy</strong> • SGM GAME HUB <strong>v5.0</strong> (Offline Ready) • Tüm Hakları Saklıdır",
+        footerHtml: "Made by <strong>Purpleguy</strong> • SGM GAME HUB <strong>v5.0</strong> (Gizli Yama • Offline Ready) • Tüm Hakları Saklıdır",
         catGame: "Oyun",
         catSgm: "SGM Özel",
         catTool: "Araç",
@@ -1141,6 +1182,10 @@
           "mcpe": {
             title: "Minecraft Bedrock Edition",
             desc: "Hayatta kalma, yaratıcı mod ve eklenti desteğiyle en güncel Minecraft PE sürümü."
+          },
+          "mcpe-secret-2670": {
+            title: "Minecraft Bedrock (Xbox Servers)",
+            desc: "V5 gizli yama sürümü (v26.70.03), Xbox sunucular desteğiyle eklendi."
           },
           "sgm-messenger": {
             title: "SGM Messenger",
@@ -1182,6 +1227,7 @@
         category: "game",
         popular: true,
         outOfOrder: false,
+        secret: false,
         url: "https://www.mediafire.com/file/e0uawkttp4p19b9/GTA__SA_2.11.311.apks/file"
       },
       {
@@ -1191,6 +1237,7 @@
         category: "game",
         popular: true,
         outOfOrder: false,
+        secret: false,
         url: "https://www.mediafire.com/file/7ehz9unwf4yvqrb/Stardew_Valley_1.6.15.3_1782564634_latestmodapks.com.apk/file"
       },
       {
@@ -1200,6 +1247,7 @@
         category: "game",
         popular: false,
         outOfOrder: true,
+        secret: false,
         url: "https://www.mediafire.com/file/tgd2zogm51iop92/geometry-dash-latest.apk/file"
       },
       {
@@ -1209,7 +1257,19 @@
         category: "game",
         popular: false,
         outOfOrder: false,
+        secret: false,
         url: "https://www.mediafire.com/file/gfy1or42dcelkn4/Minecraft_1.26.51.1.apk/file"
+      },
+      {
+        id: "mcpe-secret-2670",
+        fileName: "minecraft-26-70-03-xbox-servers.apk",
+        version: "v26.70.03",
+        category: "game",
+        popular: false,
+        outOfOrder: false,
+        secret: true,
+        secretKeys: ["mcpe2670", "secret2670", "xbox", "26.70.03", "26-70-03"],
+        url: "https://www.mediafire.com/file/stcyqb80rh9vval/minecraft-26-70-03-xbox-servers.apk/file?action=check"
       },
       {
         id: "sgm-messenger",
@@ -1218,6 +1278,7 @@
         category: "sgm",
         popular: false,
         outOfOrder: false,
+        secret: false,
         url: "https://www.mediafire.com/file/4ngzyv3csplyk0y/SGM_Messenger_v3.1_3.1.apk/file"
       },
       {
@@ -1227,6 +1288,7 @@
         category: "game",
         popular: false,
         outOfOrder: false,
+        secret: false,
         url: "https://www.mediafire.com/file/tw8ms9yae6c66kj/Roblox_2.747.1486.apk/file"
       },
       {
@@ -1236,6 +1298,7 @@
         category: "tool",
         popular: false,
         outOfOrder: false,
+        secret: false,
         url: "https://www.mediafire.com/file/9gfqp2xc2nrq0zw/MT_Manager_2.26.11.apk/file"
       },
       {
@@ -1245,6 +1308,7 @@
         category: "tool",
         popular: false,
         outOfOrder: false,
+        secret: false,
         url: "https://www.mediafire.com/file/a2wal2cclcxpvrd/ZArchiver_1.0.10.apk/file"
       },
       {
@@ -1254,6 +1318,7 @@
         category: "sgm",
         popular: false,
         outOfOrder: false,
+        secret: false,
         url: "https://www.mediafire.com/file/culfos0diw8cvnk/SGM_Not_Defteri_v3.0_3.0.apk/file"
       },
       {
@@ -1263,6 +1328,7 @@
         category: "game",
         popular: false,
         outOfOrder: false,
+        secret: false,
         url: "https://www.mediafire.com/file/678h1v97hqr8bju/Age_of_History_2__Definitive_Edition_2.01957652812950.apk/file"
       },
       {
@@ -1272,6 +1338,7 @@
         category: "game",
         popular: false,
         outOfOrder: false,
+        secret: false,
         url: "https://www.mediafire.com/file/zr6bgg09y8msomm/Conquerors_2026.10.29-port4.apk/file"
       }
     ];
@@ -1294,6 +1361,9 @@
 
     let currentCategory = "all";
     let isModsOpen = false;
+    let secretRevealed = false;
+    let badgeTapCount = 0;
+    let badgeTapTimer = null;
     let pinPopular = JSON.parse(localStorage.getItem("sgm_hub_pin_popular") ?? "true");
     let savedIds = JSON.parse(localStorage.getItem("sgm_hub_saved_ids") || "[]").filter(id => id !== "geometry-dash");
     let downloadedIds = JSON.parse(localStorage.getItem("sgm_hub_downloaded_ids") || "[]").filter(id => id !== "geometry-dash");
@@ -1331,6 +1401,19 @@
       toast.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+
+    function handleSecretBadgeTap() {
+      badgeTapCount += 1;
+      clearTimeout(badgeTapTimer);
+      badgeTapTimer = setTimeout(() => { badgeTapCount = 0; }, 1400);
+
+      if (badgeTapCount >= 5) {
+        badgeTapCount = 0;
+        secretRevealed = true;
+        renderCards();
+        showToast(t().secretUnlockedToast);
+      }
     }
 
     function applyLanguageUI() {
@@ -1395,7 +1478,7 @@
     window.addEventListener("offline", updateNetworkBadge);
 
     function updateRadarStats() {
-      const activeItems = apkList.filter(i => !i.outOfOrder);
+      const activeItems = apkList.filter(i => !i.outOfOrder && !i.secret);
       const combinedSet = new Set([...savedIds, ...downloadedIds]);
       document.getElementById("totalCount").textContent = activeItems.length;
       document.getElementById("popularCount").textContent = activeItems.filter(i => i.popular).length;
@@ -1574,29 +1657,47 @@
       setTimeout(() => renderCards(), 150);
     }
 
+    function isSecretVisible(item, query, isInDownloads) {
+      if (!item.secret) return true;
+      if (isInDownloads) return true;
+      if (secretRevealed) return true;
+      if (!query) return false;
+      const keys = item.secretKeys || [];
+      return keys.some(k => query.includes(k.toLowerCase()));
+    }
+
     function renderCards() {
       const dict = t();
-      const query = document.getElementById("searchInput").value.toLowerCase();
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
       const grid = document.getElementById("apkGrid");
       grid.innerHTML = "";
 
       const filtered = apkList
         .filter(item => {
+          const isInDownloads = !item.outOfOrder && (savedIds.includes(item.id) || downloadedIds.includes(item.id));
+          if (!isSecretVisible(item, query, isInDownloads)) return false;
+
           const loc = dict.items[item.id] || { title: item.id, desc: "" };
           let matchesCat = true;
           if (currentCategory === "popular") {
             matchesCat = item.popular === true && !item.outOfOrder;
           } else if (currentCategory === "downloads") {
-            matchesCat = !item.outOfOrder && (savedIds.includes(item.id) || downloadedIds.includes(item.id));
+            matchesCat = isInDownloads;
           } else if (currentCategory !== "all") {
             matchesCat = item.category === currentCategory;
           }
 
           const matchesQuery =
+            !query ||
             item.fileName.toLowerCase().includes(query) ||
             loc.title.toLowerCase().includes(query) ||
             item.version.toLowerCase().includes(query) ||
             loc.desc.toLowerCase().includes(query) ||
+            (item.secret && (
+              (item.secretKeys || []).some(k => query.includes(k.toLowerCase())) ||
+              "secret".includes(query) ||
+              "gizli".includes(query)
+            )) ||
             "out of order".includes(query) ||
             "arizali".includes(query);
 
@@ -1627,6 +1728,8 @@
         let cardClasses = "card";
         if (item.outOfOrder) {
           cardClasses += " out-of-order";
+        } else if (item.secret) {
+          cardClasses += " secret-card";
         } else if (item.popular) {
           cardClasses += " popular-card";
         }
@@ -1637,6 +1740,7 @@
         const rightBadges = item.outOfOrder
           ? `<span class="ooo-badge">${dict.oooBadge}</span>`
           : `
+            ${item.secret ? `<span class="secret-badge">${dict.secretBadge}</span>` : ""}
             ${item.popular ? `<span class="popular-badge">${dict.popularBadge}</span>` : ""}
             <span class="category-pill">${getCategoryLabel(item.category)} • ${item.version}</span>
           `;
