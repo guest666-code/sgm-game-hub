@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#9D4EDD" />
-  <title>SGM GAME HUB v4.5 | Made by Purpleguy</title>
+  <title>SGM GAME HUB v5.0 | Made by Purpleguy</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -18,6 +18,7 @@
       --border-color: rgba(157, 78, 221, 0.35);
       --popular-gold: #ffbe0b;
       --popular-pink: #ff006e;
+      --danger-red: #ff3b5c;
     }
 
     * {
@@ -62,6 +63,15 @@
       }
       50% {
         box-shadow: 0 0 24px rgba(255, 0, 110, 0.32), inset 0 0 0 1px rgba(255, 190, 11, 0.65);
+      }
+    }
+
+    @keyframes outOfOrderPulse {
+      0%, 100% {
+        box-shadow: 0 0 12px rgba(255, 59, 92, 0.22), inset 0 0 0 1px rgba(255, 59, 92, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 22px rgba(255, 59, 92, 0.42), inset 0 0 0 1px rgba(255, 59, 92, 0.75);
       }
     }
 
@@ -548,6 +558,19 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 190, 11, 0.45);
     }
 
+    .card.out-of-order {
+      opacity: 0.78;
+      border-style: dashed;
+      border-color: rgba(255, 59, 92, 0.7);
+      animation: fadeSlideUp 0.35s ease backwards, outOfOrderPulse 2.6s infinite ease-in-out;
+    }
+
+    .card.out-of-order:hover {
+      transform: translateY(-3px);
+      border-color: var(--danger-red);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 59, 92, 0.35);
+    }
+
     .card-top {
       display: flex;
       align-items: center;
@@ -597,6 +620,17 @@
       box-shadow: 0 0 12px rgba(255, 0, 110, 0.45);
     }
 
+    .ooo-badge {
+      background: rgba(255, 59, 92, 0.18);
+      border: 1px solid rgba(255, 59, 92, 0.75);
+      color: #ff8095;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
     .category-pill {
       font-size: 0.75rem;
       color: var(--text-main);
@@ -634,6 +668,16 @@
       background: rgba(0, 245, 212, 0.12);
       border: 1px solid rgba(0, 245, 212, 0.35);
       padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .ooo-notice {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #ff8095;
+      background: rgba(255, 59, 92, 0.12);
+      border: 1px solid rgba(255, 59, 92, 0.45);
+      padding: 4px 8px;
       border-radius: 6px;
     }
 
@@ -686,6 +730,25 @@
       transform: scale(0.97);
     }
 
+    .download-btn.disabled-btn {
+      background: rgba(255, 59, 92, 0.16);
+      border: 1px solid rgba(255, 59, 92, 0.6);
+      color: #ff8095;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .download-btn.disabled-btn::after,
+    .download-btn.disabled-btn:hover::after {
+      display: none;
+    }
+
+    .download-btn.disabled-btn:hover {
+      filter: none;
+      box-shadow: none;
+      transform: none;
+    }
+
     .save-btn {
       background-color: var(--bg-primary);
       color: var(--text-muted);
@@ -697,7 +760,7 @@
       transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .save-btn:hover {
+    .save-btn:hover:not(:disabled) {
       border-color: var(--accent);
       color: #fff;
       transform: translateY(-2px);
@@ -709,6 +772,11 @@
       border-color: var(--popular-gold);
       color: var(--popular-gold);
       box-shadow: 0 0 12px rgba(255, 190, 11, 0.28);
+    }
+
+    .save-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .empty-state {
@@ -768,13 +836,13 @@
     <div class="brand">
       <span class="brand-badge">SGM</span>
       <h1>GAME HUB</h1>
-      <span class="version-chip">v4.5 Güncelleme</span>
+      <span id="versionChip" class="version-chip">v5.0 Update</span>
     </div>
 
     <div class="controls">
-      <button id="musicToggle" class="btn-control" onclick="toggleMusic()">🔊 Müzik: Açık</button>
+      <button id="musicToggle" class="btn-control" onclick="toggleMusic()">🔊 Music: On</button>
 
-      <div class="volume-box" title="Ses Seviyesi (%0 - %100)">
+      <div class="volume-box" id="volumeBox" title="Volume (0% - 100%)">
         <input
           type="range"
           id="volumeSlider"
@@ -784,44 +852,49 @@
           value="25"
           oninput="setVolume(this.value)"
         />
-        <span id="volumeLabel" class="volume-label">%25</span>
+        <span id="volumeLabel" class="volume-label">25%</span>
       </div>
 
-      <select id="themeSelect" onchange="changeTheme(this.value)" title="Tema Seç">
-        <option value="purple">1. Purpleguy Moru (Ana Tema)</option>
-        <option value="cyberblue">2. Siber Mavi</option>
-        <option value="matrix">3. Matrix Yeşili</option>
-        <option value="crimson">4. Kızıl Kıyamet</option>
-        <option value="gold">5. Altın Kehribar</option>
-        <option value="pink">6. Neon Pembe</option>
-        <option value="cyan">7. Okyanus Turkuazı</option>
-        <option value="orange">8. Lav Turuncusu</option>
-        <option value="ice">9. Buzul Beyazı</option>
-        <option value="emerald">10. Zümrüt Gecesi</option>
+      <select id="langSelect" onchange="changeLanguage(this.value)" title="Language / Dil">
+        <option value="en">🌐 English (Default)</option>
+        <option value="tr">🌐 Türkçe</option>
+      </select>
+
+      <select id="themeSelect" onchange="changeTheme(this.value)" title="Theme">
+        <option value="purple">1. Purpleguy Purple</option>
+        <option value="cyberblue">2. Cyber Blue</option>
+        <option value="matrix">3. Matrix Green</option>
+        <option value="crimson">4. Crimson Apocalypse</option>
+        <option value="gold">5. Golden Amber</option>
+        <option value="pink">6. Neon Pink</option>
+        <option value="cyan">7. Ocean Cyan</option>
+        <option value="orange">8. Lava Orange</option>
+        <option value="ice">9. Frost White</option>
+        <option value="emerald">10. Emerald Night</option>
       </select>
     </div>
   </header>
 
-  <section class="radar-section" aria-label="Canlı Hub Radar">
+  <section class="radar-section" aria-label="Live Hub Radar">
     <div class="radar-bar">
       <div class="radar-status">
         <span id="radarDot" class="radar-dot"></span>
-        <span id="radarNetText">Canlı Hub Radar • Çevrimiçi / Hazır</span>
+        <span id="radarNetText">Live Hub Radar • Online (Offline Cache Ready)</span>
       </div>
 
       <div class="radar-right">
         <div class="radar-stats">
-          <span class="stat-pill">Toplam: <strong id="totalCount">0</strong></span>
-          <span class="stat-pill">Popüler: <strong id="popularCount">0</strong></span>
-          <span class="stat-pill">İndirilenlerim: <strong id="myDownloadsCount">0</strong></span>
+          <span class="stat-pill"><span id="lblTotal">Total</span>: <strong id="totalCount">0</strong></span>
+          <span class="stat-pill"><span id="lblPopular">Popular</span>: <strong id="popularCount">0</strong></span>
+          <span class="stat-pill"><span id="lblDownloads">My Downloads</span>: <strong id="myDownloadsCount">0</strong></span>
         </div>
 
         <div class="radar-actions">
           <button id="pinPopularBtn" type="button" class="radar-mini-btn active" onclick="togglePinPopular()">
-            🔥 Popülerler Üstte
+            🔥 Popular on Top
           </button>
-          <button type="button" class="radar-mini-btn" onclick="clearDownloadsList()">
-            🗑 İndirilenleri Temizle
+          <button id="clearDownloadsBtn" type="button" class="radar-mini-btn" onclick="clearDownloadsList()">
+            🗑 Clear Downloads
           </button>
         </div>
       </div>
@@ -833,24 +906,24 @@
       type="text"
       id="searchInput"
       class="search-box"
-      placeholder="APK adı veya oyun ara (örn: GTA, Stardew, Geometry Dash, mcpe.apk)..."
+      placeholder="Search APK name or game (e.g. GTA, Stardew, Geometry Dash, mcpe.apk)..."
       oninput="handleSearch()"
     />
 
     <div class="tabs">
-      <button class="tab-btn active" data-cat="all" onclick="setCategory('all', this)">Tümü</button>
-      <button class="tab-btn" data-cat="popular" onclick="setCategory('popular', this)">🔥 Popüler</button>
-      <button class="tab-btn" data-cat="game" onclick="setCategory('game', this)">Oyunlar</button>
-      <button class="tab-btn" data-cat="sgm" onclick="setCategory('sgm', this)">SGM Uygulamaları</button>
-      <button class="tab-btn" data-cat="tool" onclick="setCategory('tool', this)">Araçlar</button>
-      <button class="tab-btn" data-cat="downloads" onclick="setCategory('downloads', this)">📥 İndirilenlerim</button>
-      <button id="modsTabBtn" class="tab-btn" onclick="toggleModsMenu(this)">Modlar</button>
+      <button class="tab-btn active" data-cat="all" onclick="setCategory('all', this)">All</button>
+      <button class="tab-btn" data-cat="popular" onclick="setCategory('popular', this)">🔥 Popular</button>
+      <button class="tab-btn" data-cat="game" onclick="setCategory('game', this)">Games</button>
+      <button class="tab-btn" data-cat="sgm" onclick="setCategory('sgm', this)">SGM Apps</button>
+      <button class="tab-btn" data-cat="tool" onclick="setCategory('tool', this)">Tools</button>
+      <button class="tab-btn" data-cat="downloads" onclick="setCategory('downloads', this)">📥 My Downloads</button>
+      <button id="modsTabBtn" class="tab-btn" onclick="toggleModsMenu(this)">Mods</button>
     </div>
   </section>
 
-  <section id="modsPanel" class="mods-panel" aria-label="Modlar Seçenekleri">
+  <section id="modsPanel" class="mods-panel" aria-label="Mods Options">
     <div class="mods-box">
-      <div class="mods-title">Bir mod sayfası seç:</div>
+      <div id="modsTitle" class="mods-title">Choose a mod page:</div>
       <div class="mods-choices">
         <a
           href="https://www.curseforge.com/members/purpleguy198716/projects"
@@ -877,122 +950,311 @@
 
   <main id="apkGrid"></main>
 
-  <footer>
-    Made by <strong>Purpleguy</strong> • SGM GAME HUB <strong>v4.5</strong> (Offline Ready) • Tüm Hakları Saklıdır
+  <footer id="footerText">
+    Made by <strong>Purpleguy</strong> • SGM GAME HUB <strong>v5.0</strong> (Offline Ready) • All Rights Reserved
   </footer>
 
-  <div id="toast" class="toast">İşlem tamamlandı!</div>
+  <div id="toast" class="toast">Done!</div>
 
   <script>
+    const i18n = {
+      en: {
+        htmlLang: "en",
+        pageTitle: "SGM GAME HUB v5.0 | Made by Purpleguy",
+        versionChip: "v5.0 Update",
+        musicOn: "🔊 Music: On",
+        musicOff: "🔇 Music: Off",
+        volumeTitle: "Volume (0% - 100%)",
+        themeTitle: "Theme",
+        netOnline: "Live Hub Radar • Online (Offline Cache Ready)",
+        netOffline: "Live Hub Radar • Offline Mode Active",
+        lblTotal: "Total",
+        lblPopular: "Popular",
+        lblDownloads: "My Downloads",
+        pinPopular: "🔥 Popular on Top",
+        clearDownloads: "🗑 Clear Downloads",
+        searchPlaceholder: "Search APK name or game (e.g. GTA, Stardew, Geometry Dash, mcpe.apk)...",
+        tabAll: "All",
+        tabPopular: "🔥 Popular",
+        tabGames: "Games",
+        tabSgm: "SGM Apps",
+        tabTools: "Tools",
+        tabDownloads: "📥 My Downloads",
+        tabMods: "Mods",
+        modsTitle: "Choose a mod page:",
+        popularBadge: "🔥 Popular",
+        oooBadge: "⚠ OUT OF ORDER",
+        oooNotice: "Out of order / Copyright & fault issue",
+        oooBtn: "⛔ OUT OF ORDER",
+        oooToast: "Geometry Dash is OUT OF ORDER due to copyright / fault!",
+        downloadedTag: "✓ Downloaded",
+        downloadApk: "⬇ Download APK",
+        saveAdd: "Add to My Downloads",
+        saveRemove: "Remove from My Downloads",
+        emptyTitle: "No packages found here",
+        emptyDownloadsDesc: "Click ★ on a card or download an APK to fill your list.",
+        emptySearchDesc: "Try another search keyword or filter.",
+        copiedToast: (name, title) => `📋 Copied: ${name} (${title})`,
+        removedToast: "Removed from My Downloads.",
+        addedToast: "Added to My Downloads!",
+        startedToast: (title) => `${title} download started!`,
+        pinnedOnToast: "Popular games pinned on top.",
+        pinnedOffToast: "Default sorting enabled.",
+        clearedToast: "My Downloads & saved list cleared.",
+        langChangedToast: "Language saved: English",
+        footerHtml: "Made by <strong>Purpleguy</strong> • SGM GAME HUB <strong>v5.0</strong> (Offline Ready) • All Rights Reserved",
+        catGame: "Game",
+        catSgm: "SGM Special",
+        catTool: "Tool",
+        themes: [
+          "1. Purpleguy Purple",
+          "2. Cyber Blue",
+          "3. Matrix Green",
+          "4. Crimson Apocalypse",
+          "5. Golden Amber",
+          "6. Neon Pink",
+          "7. Ocean Cyan",
+          "8. Lava Orange",
+          "9. Frost White",
+          "10. Emerald Night"
+        ],
+        items: {
+          "gta-sa": {
+            title: "GTA San Andreas",
+            desc: "Open-world action across Los Santos, missions, and classic story gameplay."
+          },
+          "stardew-valley": {
+            title: "Stardew Valley",
+            desc: "Build your farm, meet town locals, explore mines, and enjoy peaceful valley life."
+          },
+          "geometry-dash": {
+            title: "Geometry Dash",
+            desc: "Currently out of order due to a copyright / fault issue. Temporarily disabled in the hub."
+          },
+          "mcpe": {
+            title: "Minecraft Bedrock Edition",
+            desc: "Latest Minecraft PE build with survival, creative mode, and add-on support."
+          },
+          "sgm-messenger": {
+            title: "SGM Messenger",
+            desc: "Fast, dark-themed real-time messaging app developed by Purpleguy."
+          },
+          "roblox": {
+            title: "Roblox",
+            desc: "Explore millions of experiences, play with friends, and build your own world."
+          },
+          "mt-manager": {
+            title: "MT Manager",
+            desc: "Advanced file manager for APK editing, file handling, JSON/XML coding, and packaging."
+          },
+          "sgm-not-defteri": {
+            title: "SGM Not Defteri",
+            desc: "Offline-ready, fast personal notes and code notebook app with cyber purple UI."
+          },
+          "aoh2-de": {
+            title: "Age Of History 2: Definitive Edition",
+            desc: "Grand strategy game featuring historical scenarios, diplomacy, and large-scale conquest."
+          },
+          "conquerors": {
+            title: "Conquerors",
+            desc: "Strategy and conquest experience prepared for mobile with an updated port build."
+          }
+        }
+      },
+      tr: {
+        htmlLang: "tr",
+        pageTitle: "SGM GAME HUB v5.0 | Made by Purpleguy",
+        versionChip: "v5.0 Güncelleme",
+        musicOn: "🔊 Müzik: Açık",
+        musicOff: "🔇 Müzik: Kapalı",
+        volumeTitle: "Ses Seviyesi (%0 - %100)",
+        themeTitle: "Tema Seç",
+        netOnline: "Canlı Hub Radar • Çevrimiçi (Offline Önbellek Aktif)",
+        netOffline: "Canlı Hub Radar • İnternetsiz / Offline Mod Aktif",
+        lblTotal: "Toplam",
+        lblPopular: "Popüler",
+        lblDownloads: "İndirilenlerim",
+        pinPopular: "🔥 Popülerler Üstte",
+        clearDownloads: "🗑 İndirilenleri Temizle",
+        searchPlaceholder: "APK adı veya oyun ara (örn: GTA, Stardew, Geometry Dash, mcpe.apk)...",
+        tabAll: "Tümü",
+        tabPopular: "🔥 Popüler",
+        tabGames: "Oyunlar",
+        tabSgm: "SGM Uygulamaları",
+        tabTools: "Araçlar",
+        tabDownloads: "📥 İndirilenlerim",
+        tabMods: "Modlar",
+        modsTitle: "Bir mod sayfası seç:",
+        popularBadge: "🔥 Popüler",
+        oooBadge: "⚠ OUT OF ORDER",
+        oooNotice: "Arızalı / Telif nedeniyle devre dışı",
+        oooBtn: "⛔ OUT OF ORDER",
+        oooToast: "Geometry Dash telif / arıza nedeniyle OUT OF ORDER durumda!",
+        downloadedTag: "✓ İndirildi",
+        downloadApk: "⬇ APK İndir",
+        saveAdd: "İndirilenlerim Listesine Ekle",
+        saveRemove: "Listeden Çıkar",
+        emptyTitle: "Burada henüz bir paket yok",
+        emptyDownloadsDesc: "Kartlardaki ★ butonuna basarak veya bir APK indirerek listeni doldurabilirsin.",
+        emptySearchDesc: "Arama kelimesini veya filtreyi değiştirip tekrar deneyebilirsin.",
+        copiedToast: (name, title) => `📋 Kopyalandı: ${name} (${title})`,
+        removedToast: "İndirilenlerim listesinden çıkarıldı.",
+        addedToast: "İndirilenlerim listesine eklendi!",
+        startedToast: (title) => `${title} indirme başlatıldı!`,
+        pinnedOnToast: "Popüler oyunlar en üste sabitlendi.",
+        pinnedOffToast: "Varsayılan sıralama açıldı.",
+        clearedToast: "İndirilenlerim ve kayıtlı liste temizlendi.",
+        langChangedToast: "Dil kaydedildi: Türkçe",
+        footerHtml: "Made by <strong>Purpleguy</strong> • SGM GAME HUB <strong>v5.0</strong> (Offline Ready) • Tüm Hakları Saklıdır",
+        catGame: "Oyun",
+        catSgm: "SGM Özel",
+        catTool: "Araç",
+        themes: [
+          "1. Purpleguy Moru",
+          "2. Siber Mavi",
+          "3. Matrix Yeşili",
+          "4. Kızıl Kıyamet",
+          "5. Altın Kehribar",
+          "6. Neon Pembe",
+          "7. Okyanus Turkuazı",
+          "8. Lav Turuncusu",
+          "9. Buzul Beyazı",
+          "10. Zümrüt Gecesi"
+        ],
+        items: {
+          "gta-sa": {
+            title: "GTA San Andreas",
+            desc: "Los Santos sokaklarında açık dünya aksiyonu, görevler ve efsane hikaye deneyimi."
+          },
+          "stardew-valley": {
+            title: "Stardew Valley",
+            desc: "Kendi çiftliğini kur, kasaba halkıyla tanış, madenleri keşfet ve huzurlu köy hayatını yaşa."
+          },
+          "geometry-dash": {
+            title: "Geometry Dash",
+            desc: "Telif / arıza nedeniyle şu an out of order (devre dışı). Hub içinde geçici olarak kapalı."
+          },
+          "mcpe": {
+            title: "Minecraft Bedrock Edition",
+            desc: "Hayatta kalma, yaratıcı mod ve eklenti desteğiyle en güncel Minecraft PE sürümü."
+          },
+          "sgm-messenger": {
+            title: "SGM Messenger",
+            desc: "Purpleguy tarafından geliştirilen hızlı, karanlık temalı gerçek zamanlı mesajlaşma uygulaması."
+          },
+          "roblox": {
+            title: "Roblox",
+            desc: "Milyonlarca deneyimi keşfet, arkadaşlarınla oyna ve kendi dünyanı oluştur."
+          },
+          "mt-manager": {
+            title: "MT Manager",
+            desc: "APK düzenleme, dosya yönetimi, JSON/XML kodlama ve paketleme için gelişmiş dosya yöneticisi."
+          },
+          "sgm-not-defteri": {
+            title: "SGM Not Defteri",
+            desc: "Çevrimdışı çalışan, hızlı ve siber mor arayüzlü kişisel not ve kod defteri uygulaması."
+          },
+          "aoh2-de": {
+            title: "Age Of History 2: Definitive Edition",
+            desc: "Tarihsel senaryolar, diplomasi ve büyük çaplı fetih mekanikleri sunan kapsamlı strateji oyunu."
+          },
+          "conquerors": {
+            title: "Conquerors",
+            desc: "Güncel port sürümüyle mobil için hazırlanan strateji ve fetih deneyimi."
+          }
+        }
+      }
+    };
+
     const apkList = [
       {
         id: "gta-sa",
         fileName: "GTA__SA_2.11.311.apks",
-        title: "GTA San Andreas",
         version: "v2.11.311",
         category: "game",
-        categoryLabel: "Oyun",
         popular: true,
-        desc: "Los Santos sokaklarında açık dünya aksiyonu, görevler ve efsane hikaye deneyimi.",
+        outOfOrder: false,
         url: "https://www.mediafire.com/file/e0uawkttp4p19b9/GTA__SA_2.11.311.apks/file"
       },
       {
         id: "stardew-valley",
         fileName: "Stardew_Valley_1.6.15.3.apk",
-        title: "Stardew Valley",
         version: "v1.6.15.3",
         category: "game",
-        categoryLabel: "Oyun",
         popular: true,
-        desc: "Kendi çiftliğini kur, kasaba halkıyla tanış, madenleri keşfet ve huzurlu köy hayatını yaşa.",
+        outOfOrder: false,
         url: "https://www.mediafire.com/file/7ehz9unwf4yvqrb/Stardew_Valley_1.6.15.3_1782564634_latestmodapks.com.apk/file"
       },
       {
         id: "geometry-dash",
         fileName: "geometry-dash-latest.apk",
-        title: "Geometry Dash",
-        version: "Latest",
+        version: "OUT OF ORDER",
         category: "game",
-        categoryLabel: "Oyun",
-        popular: true,
-        desc: "Müzik ritmiyle senkronize engellerden zıpla, uç ve reflekslerini zorlayan bölümleri geç.",
+        popular: false,
+        outOfOrder: true,
         url: "https://www.mediafire.com/file/tgd2zogm51iop92/geometry-dash-latest.apk/file"
       },
       {
         id: "mcpe",
         fileName: "mcpe.apk",
-        title: "Minecraft Bedrock Edition",
         version: "v1.26.51.1",
         category: "game",
-        categoryLabel: "Oyun",
         popular: false,
-        desc: "Hayatta kalma, yaratıcı mod ve eklenti desteğiyle en güncel Minecraft PE sürümü.",
+        outOfOrder: false,
         url: "https://www.mediafire.com/file/gfy1or42dcelkn4/Minecraft_1.26.51.1.apk/file"
       },
       {
         id: "sgm-messenger",
         fileName: "SGM_Messenger.apk",
-        title: "SGM Messenger",
         version: "v3.1",
         category: "sgm",
-        categoryLabel: "SGM Özel",
         popular: false,
-        desc: "Purpleguy tarafından geliştirilen hızlı, karanlık temalı gerçek zamanlı mesajlaşma uygulaması.",
+        outOfOrder: false,
         url: "https://www.mediafire.com/file/4ngzyv3csplyk0y/SGM_Messenger_v3.1_3.1.apk/file"
       },
       {
         id: "roblox",
         fileName: "roblox.apk",
-        title: "Roblox",
         version: "v2.747.1486",
         category: "game",
-        categoryLabel: "Oyun",
         popular: false,
-        desc: "Milyonlarca deneyimi keşfet, arkadaşlarınla oyna ve kendi dünyanı oluştur.",
+        outOfOrder: false,
         url: "https://www.mediafire.com/file/tw8ms9yae6c66kj/Roblox_2.747.1486.apk/file"
       },
       {
         id: "mt-manager",
         fileName: "Mt_Manager.apk",
-        title: "MT Manager",
         version: "v2.26.11",
         category: "tool",
-        categoryLabel: "Araç",
         popular: false,
-        desc: "APK düzenleme, dosya yönetimi, JSON/XML kodlama ve paketleme için gelişmiş dosya yöneticisi.",
+        outOfOrder: false,
         url: "https://www.mediafire.com/file/9gfqp2xc2nrq0zw/MT_Manager_2.26.11.apk/file"
       },
       {
         id: "sgm-not-defteri",
         fileName: "SGM_Not_Defteri.apk",
-        title: "SGM Not Defteri",
         version: "v3.0",
         category: "sgm",
-        categoryLabel: "SGM Özel",
         popular: false,
-        desc: "Çevrimdışı çalışan, hızlı ve siber mor arayüzlü kişisel not ve kod defteri uygulaması.",
+        outOfOrder: false,
         url: "https://www.mediafire.com/file/culfos0diw8cvnk/SGM_Not_Defteri_v3.0_3.0.apk/file"
       },
       {
         id: "aoh2-de",
         fileName: "Aoh2D.E.apk",
-        title: "Age Of History 2: Definitive Edition",
         version: "v2.01957652812950",
         category: "game",
-        categoryLabel: "Oyun",
         popular: false,
-        desc: "Tarihsel senaryolar, diplomasi ve büyük çaplı fetih mekanikleri sunan kapsamlı strateji oyunu.",
+        outOfOrder: false,
         url: "https://www.mediafire.com/file/678h1v97hqr8bju/Age_of_History_2__Definitive_Edition_2.01957652812950.apk/file"
       },
       {
         id: "conquerors",
         fileName: "ConquerorsV3.0.apk",
-        title: "Conquerors",
         version: "v2026.10.29-port4",
         category: "game",
-        categoryLabel: "Oyun",
         popular: false,
-        desc: "Güncel port sürümüyle mobil için hazırlanan strateji ve fetih deneyimi.",
+        outOfOrder: false,
         url: "https://www.mediafire.com/file/zr6bgg09y8msomm/Conquerors_2026.10.29-port4.apk/file"
       }
     ];
@@ -1010,11 +1272,14 @@
       emerald:   { bg1: "#02140e", bg2: "#04241a", card: "#073627", acc: "#10b981", glow: "#34d399", txt: "#ecfdf5", mut: "#96d6be", brd: "rgba(16,185,129,0.35)" }
     };
 
+    const storedLang = localStorage.getItem("sgm_hub_lang");
+    let currentLang = (storedLang === "tr" || storedLang === "en") ? storedLang : "en";
+
     let currentCategory = "all";
     let isModsOpen = false;
     let pinPopular = JSON.parse(localStorage.getItem("sgm_hub_pin_popular") ?? "true");
-    let savedIds = JSON.parse(localStorage.getItem("sgm_hub_saved_ids") || "[]");
-    let downloadedIds = JSON.parse(localStorage.getItem("sgm_hub_downloaded_ids") || "[]");
+    let savedIds = JSON.parse(localStorage.getItem("sgm_hub_saved_ids") || "[]").filter(id => id !== "geometry-dash");
+    let downloadedIds = JSON.parse(localStorage.getItem("sgm_hub_downloaded_ids") || "[]").filter(id => id !== "geometry-dash");
 
     const audio = document.getElementById("bgMusic");
     const musicBtn = document.getElementById("musicToggle");
@@ -1022,6 +1287,9 @@
     const volumeLabel = document.getElementById("volumeLabel");
     const modsPanel = document.getElementById("modsPanel");
     const pinPopularBtn = document.getElementById("pinPopularBtn");
+    const clearDownloadsBtn = document.getElementById("clearDownloadsBtn");
+    const langSelect = document.getElementById("langSelect");
+    const themeSelect = document.getElementById("themeSelect");
 
     let currentVolume = 25;
     let lastNonZeroVolume = 25;
@@ -1029,23 +1297,80 @@
     let musicStarted = false;
     let toastTimer = null;
 
+    function t() {
+      return i18n[currentLang] || i18n.en;
+    }
+
+    function getCategoryLabel(cat) {
+      const dict = t();
+      if (cat === "sgm") return dict.catSgm;
+      if (cat === "tool") return dict.catTool;
+      return dict.catGame;
+    }
+
     function showToast(msg) {
       const toast = document.getElementById("toast");
       toast.textContent = msg;
       toast.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+
+    function applyLanguageUI() {
+      const dict = t();
+      document.documentElement.lang = dict.htmlLang;
+      document.title = dict.pageTitle;
+      langSelect.value = currentLang;
+
+      document.getElementById("versionChip").textContent = dict.versionChip;
+      document.getElementById("volumeBox").title = dict.volumeTitle;
+      themeSelect.title = dict.themeTitle;
+
+      Array.from(themeSelect.options).forEach((opt, idx) => {
+        if (dict.themes[idx]) opt.textContent = dict.themes[idx];
+      });
+
+      document.getElementById("lblTotal").textContent = dict.lblTotal;
+      document.getElementById("lblPopular").textContent = dict.lblPopular;
+      document.getElementById("lblDownloads").textContent = dict.lblDownloads;
+      pinPopularBtn.textContent = dict.pinPopular;
+      clearDownloadsBtn.textContent = dict.clearDownloads;
+
+      document.getElementById("searchInput").placeholder = dict.searchPlaceholder;
+      document.querySelector('.tab-btn[data-cat="all"]').textContent = dict.tabAll;
+      document.querySelector('.tab-btn[data-cat="popular"]').textContent = dict.tabPopular;
+      document.querySelector('.tab-btn[data-cat="game"]').textContent = dict.tabGames;
+      document.querySelector('.tab-btn[data-cat="sgm"]').textContent = dict.tabSgm;
+      document.querySelector('.tab-btn[data-cat="tool"]').textContent = dict.tabTools;
+      document.querySelector('.tab-btn[data-cat="downloads"]').textContent = dict.tabDownloads;
+      document.getElementById("modsTabBtn").textContent = dict.tabMods;
+      document.getElementById("modsTitle").textContent = dict.modsTitle;
+      document.getElementById("footerText").innerHTML = dict.footerHtml;
+
+      updateNetworkBadge();
+      updateVolumeUI();
+      updateRadarStats();
+      renderCards();
+    }
+
+    function changeLanguage(lang) {
+      if (lang !== "tr" && lang !== "en") return;
+      currentLang = lang;
+      localStorage.setItem("sgm_hub_lang", currentLang);
+      applyLanguageUI();
+      showToast(t().langChangedToast);
     }
 
     function updateNetworkBadge() {
+      const dict = t();
       const dot = document.getElementById("radarDot");
       const text = document.getElementById("radarNetText");
       if (navigator.onLine) {
         dot.classList.remove("offline");
-        text.textContent = "Canlı Hub Radar • Çevrimiçi (Offline Önbellek Aktif)";
+        text.textContent = dict.netOnline;
       } else {
         dot.classList.add("offline");
-        text.textContent = "Canlı Hub Radar • İnternetsiz / Offline Mod Aktif";
+        text.textContent = dict.netOffline;
       }
     }
 
@@ -1053,9 +1378,10 @@
     window.addEventListener("offline", updateNetworkBadge);
 
     function updateRadarStats() {
+      const activeItems = apkList.filter(i => !i.outOfOrder);
       const combinedSet = new Set([...savedIds, ...downloadedIds]);
-      document.getElementById("totalCount").textContent = apkList.length;
-      document.getElementById("popularCount").textContent = apkList.filter(i => i.popular).length;
+      document.getElementById("totalCount").textContent = activeItems.length;
+      document.getElementById("popularCount").textContent = activeItems.filter(i => i.popular).length;
       document.getElementById("myDownloadsCount").textContent = combinedSet.size;
       pinPopularBtn.classList.toggle("active", pinPopular);
     }
@@ -1065,7 +1391,7 @@
       localStorage.setItem("sgm_hub_pin_popular", JSON.stringify(pinPopular));
       updateRadarStats();
       renderCards();
-      showToast(pinPopular ? "Popüler oyunlar en üste sabitlendi." : "Varsayılan sıralama açıldı.");
+      showToast(pinPopular ? t().pinnedOnToast : t().pinnedOffToast);
     }
 
     function clearDownloadsList() {
@@ -1075,22 +1401,23 @@
       localStorage.setItem("sgm_hub_downloaded_ids", "[]");
       updateRadarStats();
       renderCards();
-      showToast("İndirilenlerim ve favori listesi temizlendi.");
+      showToast(t().clearedToast);
     }
 
     function updateVolumeUI() {
+      const dict = t();
       const effectiveVol = isMuted ? 0 : currentVolume;
       audio.volume = effectiveVol / 100;
       volumeSlider.value = effectiveVol;
-      volumeLabel.textContent = `%${effectiveVol}`;
+      volumeLabel.textContent = `${effectiveVol}%`;
 
       const pct = effectiveVol;
       volumeSlider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${pct}%, rgba(255,255,255,0.16) ${pct}%, rgba(255,255,255,0.16) 100%)`;
 
       if (isMuted || effectiveVol === 0) {
-        musicBtn.textContent = "🔇 Müzik: Kapalı";
+        musicBtn.textContent = dict.musicOff;
       } else {
-        musicBtn.textContent = "🔊 Müzik: Açık";
+        musicBtn.textContent = dict.musicOn;
       }
     }
 
@@ -1140,16 +1467,16 @@
     }
 
     function changeTheme(themeKey) {
-      const t = themes[themeKey] || themes.purple;
+      const tTheme = themes[themeKey] || themes.purple;
       const root = document.documentElement.style;
-      root.setProperty("--bg-primary", t.bg1);
-      root.setProperty("--bg-secondary", t.bg2);
-      root.setProperty("--bg-card", t.card);
-      root.setProperty("--accent", t.acc);
-      root.setProperty("--accent-glow", t.glow);
-      root.setProperty("--text-main", t.txt);
-      root.setProperty("--text-muted", t.mut);
-      root.setProperty("--border-color", t.brd);
+      root.setProperty("--bg-primary", tTheme.bg1);
+      root.setProperty("--bg-secondary", tTheme.bg2);
+      root.setProperty("--bg-card", tTheme.card);
+      root.setProperty("--accent", tTheme.acc);
+      root.setProperty("--accent-glow", tTheme.glow);
+      root.setProperty("--text-main", tTheme.txt);
+      root.setProperty("--text-muted", tTheme.mut);
+      root.setProperty("--border-color", tTheme.brd);
       localStorage.setItem("sgm_game_hub_theme", themeKey);
       updateVolumeUI();
     }
@@ -1193,57 +1520,73 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(name).catch(() => {});
       }
-      showToast(`📋 Kopyalandı: ${name} (${title})`);
+      showToast(t().copiedToast(name, title));
     }
 
     function toggleSaveItem(id) {
+      const target = apkList.find(i => i.id === id);
+      if (!target || target.outOfOrder) {
+        showToast(t().oooToast);
+        return;
+      }
+
       if (savedIds.includes(id)) {
         savedIds = savedIds.filter(item => item !== id);
-        showToast("İndirilenlerim listesinden çıkarıldı.");
+        showToast(t().removedToast);
       } else {
         savedIds.push(id);
-        showToast("İndirilenlerim listesine eklendi!");
+        showToast(t().addedToast);
       }
       localStorage.setItem("sgm_hub_saved_ids", JSON.stringify(savedIds));
       updateRadarStats();
       renderCards();
     }
 
-    function markAsDownloaded(id, title) {
+    function handleDownloadClick(event, id, title, isOutOfOrder) {
+      if (isOutOfOrder) {
+        event.preventDefault();
+        showToast(t().oooToast);
+        return;
+      }
       if (!downloadedIds.includes(id)) {
         downloadedIds.push(id);
         localStorage.setItem("sgm_hub_downloaded_ids", JSON.stringify(downloadedIds));
       }
       updateRadarStats();
-      showToast(`${title} indirme başlatıldı!`);
+      showToast(t().startedToast(title));
       setTimeout(() => renderCards(), 150);
     }
 
     function renderCards() {
+      const dict = t();
       const query = document.getElementById("searchInput").value.toLowerCase();
       const grid = document.getElementById("apkGrid");
       grid.innerHTML = "";
 
       const filtered = apkList
         .filter(item => {
+          const loc = dict.items[item.id] || { title: item.id, desc: "" };
           let matchesCat = true;
           if (currentCategory === "popular") {
-            matchesCat = item.popular === true;
+            matchesCat = item.popular === true && !item.outOfOrder;
           } else if (currentCategory === "downloads") {
-            matchesCat = savedIds.includes(item.id) || downloadedIds.includes(item.id);
+            matchesCat = !item.outOfOrder && (savedIds.includes(item.id) || downloadedIds.includes(item.id));
           } else if (currentCategory !== "all") {
             matchesCat = item.category === currentCategory;
           }
 
           const matchesQuery =
             item.fileName.toLowerCase().includes(query) ||
-            item.title.toLowerCase().includes(query) ||
+            loc.title.toLowerCase().includes(query) ||
             item.version.toLowerCase().includes(query) ||
-            item.desc.toLowerCase().includes(query);
+            loc.desc.toLowerCase().includes(query) ||
+            "out of order".includes(query) ||
+            "arizali".includes(query);
 
           return matchesCat && matchesQuery;
         })
         .sort((a, b) => {
+          if (a.outOfOrder !== b.outOfOrder) return a.outOfOrder ? 1 : -1;
           if (!pinPopular) return 0;
           return Number(b.popular) - Number(a.popular);
         });
@@ -1251,50 +1594,70 @@
       if (filtered.length === 0) {
         grid.innerHTML = `
           <div class="empty-state">
-            <h3>Burada henüz bir paket yok</h3>
-            <p>${currentCategory === "downloads"
-              ? "Kartlardaki ★ butonuna basarak veya bir APK indirerek listeni doldurabilirsin."
-              : "Arama kelimesini değiştirip tekrar deneyebilirsin."}</p>
+            <h3>${dict.emptyTitle}</h3>
+            <p>${currentCategory === "downloads" ? dict.emptyDownloadsDesc : dict.emptySearchDesc}</p>
           </div>
         `;
         return;
       }
 
       filtered.forEach((item, index) => {
-        const isSaved = savedIds.includes(item.id);
-        const isDownloaded = downloadedIds.includes(item.id);
+        const loc = dict.items[item.id] || { title: item.id, desc: "" };
+        const isSaved = !item.outOfOrder && savedIds.includes(item.id);
+        const isDownloaded = !item.outOfOrder && downloadedIds.includes(item.id);
         const card = document.createElement("div");
-        card.className = `card${item.popular ? " popular-card" : ""}`;
+
+        let cardClasses = "card";
+        if (item.outOfOrder) {
+          cardClasses += " out-of-order";
+        } else if (item.popular) {
+          cardClasses += " popular-card";
+        }
+
+        card.className = cardClasses;
         card.style.animationDelay = `${index * 0.04}s`;
+
+        const rightBadges = item.outOfOrder
+          ? `<span class="ooo-badge">${dict.oooBadge}</span>`
+          : `
+            ${item.popular ? `<span class="popular-badge">${dict.popularBadge}</span>` : ""}
+            <span class="category-pill">${getCategoryLabel(item.category)} • ${item.version}</span>
+          `;
+
+        const statusRow = item.outOfOrder
+          ? `<div class="status-row"><span class="ooo-notice">${dict.oooNotice}</span></div>`
+          : (isDownloaded ? `<div class="status-row"><span class="downloaded-tag">${dict.downloadedTag}</span></div>` : "");
+
+        const btnClass = item.outOfOrder ? "download-btn disabled-btn" : "download-btn";
+        const btnText = item.outOfOrder ? dict.oooBtn : `${dict.downloadApk} (${item.version})`;
+        const btnHref = item.outOfOrder ? "javascript:void(0)" : item.url;
+        const btnTarget = item.outOfOrder ? "" : 'target="_blank" rel="noopener noreferrer"';
 
         card.innerHTML = `
           <div>
             <div class="card-top">
-              <span class="apk-tag" onclick="copyFileName('${item.fileName}', '${item.title}')" title="Dosya adını kopyala">${item.fileName}</span>
-              <div class="badges-right">
-                ${item.popular ? '<span class="popular-badge">🔥 Popüler</span>' : ""}
-                <span class="category-pill">${item.categoryLabel} • ${item.version}</span>
-              </div>
+              <span class="apk-tag" onclick="copyFileName('${item.fileName}', '${loc.title.replace(/'/g, "\\'")}')" title="${item.fileName}">${item.fileName}</span>
+              <div class="badges-right">${rightBadges}</div>
             </div>
-            <h2>${item.title}</h2>
-            <p>${item.desc}</p>
-            ${isDownloaded ? '<div class="status-row"><span class="downloaded-tag">✓ İndirildi</span></div>' : ""}
+            <h2>${loc.title}</h2>
+            <p>${loc.desc}</p>
+            ${statusRow}
           </div>
           <div class="card-actions">
             <a
-              href="${item.url}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="download-btn"
-              onclick="markAsDownloaded('${item.id}', '${item.title}')"
+              href="${btnHref}"
+              ${btnTarget}
+              class="${btnClass}"
+              onclick="handleDownloadClick(event, '${item.id}', '${loc.title.replace(/'/g, "\\'")}', ${item.outOfOrder})"
             >
-              ⬇ APK İndir (${item.version})
+              ${btnText}
             </a>
             <button
               type="button"
               class="save-btn${isSaved ? " saved" : ""}"
+              ${item.outOfOrder ? "disabled" : ""}
               onclick="toggleSaveItem('${item.id}')"
-              title="${isSaved ? "Listeden Çıkar" : "İndirilenlerim Listesine Ekle"}"
+              title="${isSaved ? dict.saveRemove : dict.saveAdd}"
             >
               ${isSaved ? "★" : "☆"}
             </button>
@@ -1311,12 +1674,9 @@
     }
 
     const savedTheme = localStorage.getItem("sgm_game_hub_theme") || "purple";
-    document.getElementById("themeSelect").value = savedTheme;
+    themeSelect.value = savedTheme;
     changeTheme(savedTheme);
-    updateNetworkBadge();
-    updateVolumeUI();
-    updateRadarStats();
-    renderCards();
+    applyLanguageUI();
   </script>
 </body>
 </html>
